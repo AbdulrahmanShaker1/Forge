@@ -1,0 +1,11 @@
+[package]
+name = "forge-infrastructure"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+forge-application = { path = "../application" }
+forge-domain = { path = "../domain" }

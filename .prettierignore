@@ -1,0 +1,11 @@
+dist
+node_modules
+.npm-cache
+src-tauri/gen
+src-tauri/target
+src-tauri/icons
+docs/FORGE_SOFTWARE_DESIGN_SPECIFICATION.md
+docs/adr
+README.md
+package-lock.json
+src-tauri/Cargo.lock

@@ -1,0 +1,32 @@
+/*
+ * Phase 0/1 placeholder token set only.
+ * This is not the reward-backed theme system specified for later phases.
+ * Raw color values are confined to token definitions.
+ */
+:root {
+  color-scheme: dark;
+
+  --background: oklch(0.17 0.008 255);
+  --foreground: oklch(0.94 0.008 80);
+  --card: oklch(0.21 0.009 255);
+  --card-foreground: oklch(0.94 0.008 80);
+  --popover: oklch(0.23 0.009 255);
+  --popover-foreground: oklch(0.94 0.008 80);
+  --primary: oklch(0.76 0.14 72);
+  --primary-foreground: oklch(0.18 0.02 65);
+  --secondary: oklch(0.28 0.01 255);
+  --secondary-foreground: oklch(0.91 0.008 80);
+  --muted: oklch(0.25 0.009 255);
+  --muted-foreground: oklch(0.7 0.01 255);
+  --accent: oklch(0.31 0.02 72);
+  --accent-foreground: oklch(0.93 0.012 80);
+  --destructive: oklch(0.61 0.16 28);
+  --destructive-foreground: oklch(0.97 0.01 28);
+  --border: oklch(0.34 0.01 255);
+  --input: oklch(0.3 0.01 255);
+  --ring: oklch(0.76 0.14 72);
+  --surface-inset: oklch(0.145 0.007 255);
+  --status-success: oklch(0.72 0.13 150);
+  --status-unlogged: oklch(0.55 0.01 255);
+  --radius: 0.625rem;
+}
