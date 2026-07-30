@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
@@ -31,7 +32,12 @@ if (cargo.status !== 0) {
 
 const metadata = JSON.parse(cargo.stdout);
 const allowedNormalDependencies = new Map([
-  ["forge-domain", new Set()],
+  [
+    "forge-domain",
+    // Pure value libraries only. Platform, persistence, network, and other
+    // Forge-layer crates remain structurally forbidden from the domain.
+    new Set(["chrono", "chrono-tz", "uuid"]),
+  ],
   ["forge-application", new Set(["forge-domain"])],
   [
     "forge-infrastructure",
@@ -72,6 +78,34 @@ for (const [packageName, allowedDependencies] of allowedNormalDependencies) {
     if (!allowedDependencies.has(dependency)) {
       violations.push(
         `${packageName}: direct dependency "${dependency}" is forbidden`,
+      );
+    }
+  }
+}
+
+const domainRoot = path.join(repositoryRoot, "src-tauri", "src", "domain");
+const forbiddenDomainApis = [
+  [/\bstd::net\b/u, "standard-library networking"],
+  [/\btauri::/u, "Tauri"],
+  [/\bsqlx::/u, "SQLx"],
+  [/\brusqlite::/u, "rusqlite"],
+  [/\bwindows(?:_sys)?::/u, "Windows APIs"],
+];
+
+for (const entry of fs.readdirSync(domainRoot, {
+  recursive: true,
+  withFileTypes: true,
+})) {
+  if (!entry.isFile() || !entry.name.endsWith(".rs")) {
+    continue;
+  }
+
+  const sourcePath = path.join(entry.parentPath, entry.name);
+  const source = fs.readFileSync(sourcePath, "utf8");
+  for (const [pattern, label] of forbiddenDomainApis) {
+    if (pattern.test(source)) {
+      violations.push(
+        `forge-domain: ${path.relative(repositoryRoot, sourcePath)} references forbidden ${label}`,
       );
     }
   }
