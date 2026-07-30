@@ -34,6 +34,8 @@ impl Error for MeasurementError {}
 pub struct DecimalScale(u8);
 
 impl DecimalScale {
+    pub const ZERO: Self = Self(0);
+
     pub fn new(value: u8) -> Result<Self, MeasurementError> {
         if value > 18 {
             return Err(MeasurementError::ScaleTooLarge(value));

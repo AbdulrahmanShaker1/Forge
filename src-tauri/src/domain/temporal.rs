@@ -1,6 +1,6 @@
 //! Explicit temporal values for bitemporal habit history.
 
-use chrono::{DateTime, Datelike, NaiveDate, SecondsFormat, Utc};
+use chrono::{DateTime, Datelike, Days, NaiveDate, SecondsFormat, Utc};
 use chrono_tz::Tz;
 use std::{error::Error, fmt, str::FromStr};
 
@@ -11,6 +11,7 @@ pub enum TemporalError {
     InvalidTimeZone(String),
     InvalidUtcWindow,
     InvalidEffectiveRange,
+    DateArithmeticOverflow,
 }
 
 impl fmt::Display for TemporalError {
@@ -29,6 +30,7 @@ impl fmt::Display for TemporalError {
             Self::InvalidEffectiveRange => {
                 formatter.write_str("effective range end must be after its start")
             }
+            Self::DateArithmeticOverflow => formatter.write_str("local date arithmetic overflow"),
         }
     }
 }
@@ -88,6 +90,24 @@ impl EffectiveDate {
 
     pub const fn as_date(self) -> NaiveDate {
         self.0
+    }
+
+    pub const fn from_date(value: NaiveDate) -> Self {
+        Self(value)
+    }
+
+    pub fn checked_add_days(self, days: u64) -> Result<Self, TemporalError> {
+        self.0
+            .checked_add_days(Days::new(days))
+            .map(Self)
+            .ok_or(TemporalError::DateArithmeticOverflow)
+    }
+
+    pub fn checked_sub_days(self, days: u64) -> Result<Self, TemporalError> {
+        self.0
+            .checked_sub_days(Days::new(days))
+            .map(Self)
+            .ok_or(TemporalError::DateArithmeticOverflow)
     }
 
     pub fn year(self) -> i32 {
@@ -154,7 +174,7 @@ impl FromStr for TimeZoneId {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum Weekday {
     Monday,
     Tuesday,
@@ -165,7 +185,7 @@ pub enum Weekday {
     Sunday,
 }
 
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum LocalPeriodKey {
     Day(EffectiveDate),
     Week {
@@ -176,6 +196,39 @@ pub enum LocalPeriodKey {
         year: i32,
         month: u8,
     },
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DateInterval {
+    starts_on: EffectiveDate,
+    ends_before: EffectiveDate,
+}
+
+impl DateInterval {
+    pub fn new(
+        starts_on: EffectiveDate,
+        ends_before: EffectiveDate,
+    ) -> Result<Self, TemporalError> {
+        if ends_before <= starts_on {
+            return Err(TemporalError::InvalidEffectiveRange);
+        }
+        Ok(Self {
+            starts_on,
+            ends_before,
+        })
+    }
+
+    pub const fn starts_on(self) -> EffectiveDate {
+        self.starts_on
+    }
+
+    pub const fn ends_before(self) -> EffectiveDate {
+        self.ends_before
+    }
+
+    pub fn contains(self, date: EffectiveDate) -> bool {
+        date >= self.starts_on && date < self.ends_before
+    }
 }
 
 impl LocalPeriodKey {

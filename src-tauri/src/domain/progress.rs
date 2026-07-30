@@ -44,6 +44,7 @@ pub struct Occurrence {
     pub local_period_key: LocalPeriodKey,
     pub schedule_timezone: TimeZoneId,
     pub required_amount: RequiredAmount,
+    pub minimum_distinct_dates: Option<u8>,
     pub generated_at: UtcInstant,
 }
 
@@ -57,6 +58,7 @@ pub struct NewOccurrence {
     pub local_period_key: LocalPeriodKey,
     pub schedule_timezone: TimeZoneId,
     pub required_amount: RequiredAmount,
+    pub minimum_distinct_dates: Option<u8>,
     pub generated_at: UtcInstant,
 }
 
@@ -79,6 +81,7 @@ impl Occurrence {
             local_period_key: input.local_period_key,
             schedule_timezone: input.schedule_timezone,
             required_amount: input.required_amount,
+            minimum_distinct_dates: input.minimum_distinct_dates,
             generated_at: input.generated_at,
         })
     }
