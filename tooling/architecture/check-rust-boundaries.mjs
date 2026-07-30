@@ -41,7 +41,8 @@ const allowedNormalDependencies = new Map([
   ["forge-application", new Set(["forge-domain"])],
   [
     "forge-infrastructure",
-    new Set(["forge-application", "forge-domain", "sqlx"]),
+    // Clock/entropy and persistence implementations belong in adapters.
+    new Set(["chrono", "forge-application", "forge-domain", "sqlx", "uuid"]),
   ],
   [
     "forge-interface",

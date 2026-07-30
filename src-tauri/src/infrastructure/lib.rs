@@ -1,5 +1,9 @@
 #![forbid(unsafe_code)]
 
+mod core_tracking;
+
+pub use core_tracking::{SqlxCoreTrackingRepository, SystemCoreRuntime};
+
 use forge_application::{
     DatabaseStatus, DatabaseStatusError, DatabaseStatusFuture, DatabaseStatusPort,
 };
@@ -46,6 +50,10 @@ impl SqliteDatabase {
         SqlxDatabaseStatusRepository {
             pool: self.pool.clone(),
         }
+    }
+
+    pub fn core_tracking_repository(&self) -> SqlxCoreTrackingRepository {
+        SqlxCoreTrackingRepository::new(self.pool.clone())
     }
 }
 
@@ -111,7 +119,7 @@ mod tests {
             .await?;
 
         assert!(database_path.exists());
-        assert_eq!(status.schema_version, 202_607_300_001);
+        assert_eq!(status.schema_version, 202_607_300_002);
         assert_eq!(foreign_keys, 1);
         assert_eq!(journal_mode.to_ascii_lowercase(), "wal");
         assert_eq!(busy_timeout, 5_000);

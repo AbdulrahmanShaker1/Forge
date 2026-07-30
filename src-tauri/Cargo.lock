@@ -1039,10 +1039,12 @@ dependencies = [
 name = "forge-infrastructure"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "forge-application",
  "forge-domain",
  "sqlx",
  "tokio",
+ "uuid",
 ]
 
 [[package]]
