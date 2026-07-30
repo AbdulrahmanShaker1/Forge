@@ -5,6 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui";
+import { DatabaseStatus } from "@/features/today/components/database-status";
 import { ToolchainForm } from "@/features/today/components/toolchain-form";
 import { MotionSurface } from "@/styles/motion/motion-provider";
 
@@ -22,6 +23,15 @@ export function TodayPage() {
             persistence arrives with the next vertical slice.
           </p>
         </header>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>System status</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <DatabaseStatus />
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>

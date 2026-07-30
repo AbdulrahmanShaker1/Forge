@@ -1,0 +1,18 @@
+{
+  "db_name": "SQLite",
+  "query": "\n                SELECT MAX(version) AS \"schema_version!: i64\"\n                FROM schema_metadata\n                ",
+  "describe": {
+    "columns": [
+      {
+        "name": "schema_version!: i64",
+        "ordinal": 0,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [true]
+  },
+  "hash": "cef49e2e2ff9811f060d369e40bcb86d3baf7471e8d3cfb8d4f4e1a67dcb0060"
+}

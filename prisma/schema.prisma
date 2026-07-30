@@ -1,0 +1,12 @@
+datasource db {
+  provider = "sqlite"
+}
+
+/// Infrastructure-owned migration identity for the local Forge database.
+/// Product-domain tables enter the schema with their owning implementation phase.
+model SchemaMetadata {
+  version      BigInt   @id
+  appliedAtUtc DateTime @default(now()) @map("applied_at_utc")
+
+  @@map("schema_metadata")
+}

@@ -13,6 +13,10 @@ dist
 dist-ssr
 *.tsbuildinfo
 *.local
+prisma/*.db
+prisma/*.db-journal
+forge-schema-authoring.db
+forge-schema-authoring.db-journal
 
 # Editor directories and files
 .vscode/*

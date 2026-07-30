@@ -9,3 +9,7 @@ path = "lib.rs"
 [dependencies]
 forge-application = { path = "../application" }
 forge-domain = { path = "../domain" }
+sqlx = { version = "0.8.6", default-features = false, features = ["macros", "migrate", "runtime-tokio", "sqlite"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

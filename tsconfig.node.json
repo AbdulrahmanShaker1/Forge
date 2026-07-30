@@ -5,7 +5,13 @@
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node", "@wdio/globals/types", "@wdio/mocha-framework"]
   },
-  "include": ["vite.config.ts", "vitest.config.ts"]
+  "include": [
+    "prisma.config.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "wdio.conf.ts",
+    "tests/end-to-end/**/*.ts"
+  ]
 }

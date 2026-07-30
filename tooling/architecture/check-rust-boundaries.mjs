@@ -33,9 +33,23 @@ const metadata = JSON.parse(cargo.stdout);
 const allowedNormalDependencies = new Map([
   ["forge-domain", new Set()],
   ["forge-application", new Set(["forge-domain"])],
-  ["forge-infrastructure", new Set(["forge-application", "forge-domain"])],
-  ["forge-interface", new Set(["forge-application", "tauri"])],
-  ["forge", new Set(["forge-infrastructure", "forge-interface", "tauri"])],
+  [
+    "forge-infrastructure",
+    new Set(["forge-application", "forge-domain", "sqlx"]),
+  ],
+  [
+    "forge-interface",
+    new Set(["forge-application", "serde", "tauri", "ts-rs"]),
+  ],
+  [
+    "forge",
+    new Set([
+      "forge-infrastructure",
+      "forge-interface",
+      "tauri",
+      "tauri-plugin-wdio-webdriver",
+    ]),
+  ],
 ]);
 
 const violations = [];
