@@ -10,3 +10,327 @@ model SchemaMetadata {
 
   @@map("schema_metadata")
 }
+
+model UserProfile {
+  id                  String      @id
+  displayName         String      @map("display_name")
+  locale              String
+  timezone            String
+  weekStart           Int         @map("week_start")
+  createdAtUtc        DateTime    @map("created_at_utc")
+  updatedAtUtc        DateTime    @map("updated_at_utc")
+  originatingDeviceId String      @map("originating_device_id")
+  revision            Int         @default(1)
+  syncState           String      @default("local") @map("sync_state")
+  tombstonedAtUtc     DateTime?   @map("tombstoned_at_utc")
+  workspaces          Workspace[]
+
+  @@map("user_profile")
+}
+
+model Workspace {
+  id                  String         @id
+  ownerProfileId      String         @map("owner_profile_id")
+  name                String
+  createdAtUtc        DateTime       @map("created_at_utc")
+  updatedAtUtc        DateTime       @map("updated_at_utc")
+  originatingDeviceId String         @map("originating_device_id")
+  revision            Int            @default(1)
+  syncState           String         @default("local") @map("sync_state")
+  tombstonedAtUtc     DateTime?      @map("tombstoned_at_utc")
+  ownerProfile        UserProfile    @relation(fields: [ownerProfileId], references: [id], onDelete: Restrict)
+  categories          Category[]
+  habits              Habit[]
+  units               UnitDefinition[]
+
+  @@index([ownerProfileId])
+  @@map("workspace")
+}
+
+model Category {
+  id                  String      @id
+  workspaceId         String      @map("workspace_id")
+  name                String
+  icon                String
+  colorToken          String      @map("color_token")
+  description         String
+  displayOrder        Int         @map("display_order")
+  archivedAtUtc       DateTime?   @map("archived_at_utc")
+  createdAtUtc        DateTime    @map("created_at_utc")
+  updatedAtUtc        DateTime    @map("updated_at_utc")
+  originatingDeviceId String      @map("originating_device_id")
+  revision            Int         @default(1)
+  syncState           String      @default("local") @map("sync_state")
+  tombstonedAtUtc     DateTime?   @map("tombstoned_at_utc")
+  workspace           Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  habits              Habit[]
+
+  @@index([workspaceId, archivedAtUtc, displayOrder])
+  @@map("category")
+}
+
+model Habit {
+  id                        String              @id
+  workspaceId               String              @map("workspace_id")
+  categoryId                String              @map("category_id")
+  parentHabitId             String?             @map("parent_habit_id")
+  kind                      String
+  trackingMode              String              @map("tracking_mode")
+  name                      String
+  description               String
+  privateNotes              String              @map("private_notes")
+  icon                      String
+  color                     String
+  startLocalDate            DateTime            @map("start_local_date")
+  endLocalDate              DateTime?           @map("end_local_date")
+  displayOrder              Int                 @map("display_order")
+  archivedEffectiveDate     DateTime?           @map("archived_effective_date")
+  archivedAtUtc             DateTime?           @map("archived_at_utc")
+  tombstonedEffectiveDate   DateTime?           @map("tombstoned_effective_date")
+  tombstonedAtUtc           DateTime?           @map("tombstoned_at_utc")
+  createdAtUtc              DateTime            @map("created_at_utc")
+  updatedAtUtc              DateTime            @map("updated_at_utc")
+  originatingDeviceId       String              @map("originating_device_id")
+  revision                  Int                 @default(1)
+  syncState                 String              @default("local") @map("sync_state")
+  workspace                 Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  category                  Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  parent                    Habit?              @relation("HabitHierarchy", fields: [parentHabitId], references: [id], onDelete: Restrict)
+  children                  Habit[]             @relation("HabitHierarchy")
+  habitRevisions            HabitRevision[]
+  scheduleRevisions         ScheduleRevision[]
+  targetRevisions           TargetRevision[]
+  occurrences               Occurrence[]
+  progressEvents            ProgressEvent[]
+
+  @@index([workspaceId, archivedAtUtc, categoryId, displayOrder])
+  @@index([parentHabitId])
+  @@map("habit")
+}
+
+model ScheduleRevision {
+  id                        String           @id
+  habitId                   String           @map("habit_id")
+  kind                      String
+  intervalCount             Int              @default(1) @map("interval_count")
+  weekdaysMask              Int?             @map("weekdays_mask")
+  weekStart                 Int              @map("week_start")
+  monthDay                  Int?             @map("month_day")
+  weeklyQuota               Int?             @map("weekly_quota")
+  timezone                  String
+  effectiveFromLocalDate    DateTime         @map("effective_from_local_date")
+  effectiveToLocalDate      DateTime?        @map("effective_to_local_date")
+  recordedAtUtc             DateTime         @map("recorded_at_utc")
+  actorId                   String            @map("actor_id")
+  actorKind                 String            @map("actor_kind")
+  source                    String
+  operationId               String            @unique @map("operation_id")
+  originatingDeviceId       String            @map("originating_device_id")
+  revision                  Int               @default(1)
+  syncState                 String            @default("local") @map("sync_state")
+  tombstonedAtUtc           DateTime?         @map("tombstoned_at_utc")
+  habit                     Habit             @relation(fields: [habitId], references: [id], onDelete: Restrict)
+  habitRevisions            HabitRevision[]
+  occurrences               Occurrence[]
+
+  @@unique([habitId, effectiveFromLocalDate])
+  @@index([habitId, effectiveFromLocalDate, effectiveToLocalDate])
+  @@map("schedule_revision")
+}
+
+model UnitDefinition {
+  id                  String           @id
+  workspaceId         String?          @map("workspace_id")
+  name                String
+  symbol              String
+  decimalScale        Int              @map("decimal_scale")
+  dimension           String
+  isGlobal            Boolean          @default(false) @map("is_global")
+  createdAtUtc        DateTime         @map("created_at_utc")
+  updatedAtUtc        DateTime         @map("updated_at_utc")
+  originatingDeviceId String           @map("originating_device_id")
+  revision            Int              @default(1)
+  syncState           String           @default("local") @map("sync_state")
+  tombstonedAtUtc     DateTime?        @map("tombstoned_at_utc")
+  workspace           Workspace?       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  targetRevisions     TargetRevision[]
+
+  @@index([workspaceId, name])
+  @@map("unit_definition")
+}
+
+model TargetRevision {
+  id                        String           @id
+  habitId                   String           @map("habit_id")
+  targetKind                String           @map("target_kind")
+  targetScaledInteger       BigInt?          @map("target_scaled_integer")
+  targetScale               Int?             @map("target_scale")
+  unitId                    String?           @map("unit_id")
+  aggregationMode           String           @default("per_occurrence") @map("aggregation_mode")
+  effectiveFromLocalDate    DateTime         @map("effective_from_local_date")
+  effectiveToLocalDate      DateTime?        @map("effective_to_local_date")
+  recordedAtUtc             DateTime         @map("recorded_at_utc")
+  actorId                   String            @map("actor_id")
+  actorKind                 String            @map("actor_kind")
+  source                    String
+  operationId               String            @unique @map("operation_id")
+  originatingDeviceId       String            @map("originating_device_id")
+  revision                  Int               @default(1)
+  syncState                 String            @default("local") @map("sync_state")
+  tombstonedAtUtc           DateTime?         @map("tombstoned_at_utc")
+  habit                     Habit             @relation(fields: [habitId], references: [id], onDelete: Restrict)
+  unit                      UnitDefinition?   @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  habitRevisions            HabitRevision[]
+  occurrences               Occurrence[]
+
+  @@unique([habitId, effectiveFromLocalDate])
+  @@index([habitId, effectiveFromLocalDate, effectiveToLocalDate])
+  @@map("target_revision")
+}
+
+model HabitRevision {
+  id                  String           @id
+  habitId             String           @map("habit_id")
+  effectiveFromDate   DateTime         @map("effective_from_date")
+  recordedAtUtc       DateTime         @map("recorded_at_utc")
+  scheduleRevisionId  String           @map("schedule_revision_id")
+  targetRevisionId    String           @map("target_revision_id")
+  changedFieldsJson   String           @map("changed_fields_json")
+  actorId             String           @map("actor_id")
+  actorKind           String           @map("actor_kind")
+  source              String
+  operationId         String           @unique @map("operation_id")
+  originatingDeviceId String           @map("originating_device_id")
+  revision            Int              @default(1)
+  syncState           String           @default("local") @map("sync_state")
+  tombstonedAtUtc     DateTime?        @map("tombstoned_at_utc")
+  habit               Habit            @relation(fields: [habitId], references: [id], onDelete: Restrict)
+  scheduleRevision    ScheduleRevision @relation(fields: [scheduleRevisionId], references: [id], onDelete: Restrict)
+  targetRevision      TargetRevision   @relation(fields: [targetRevisionId], references: [id], onDelete: Restrict)
+
+  @@unique([habitId, effectiveFromDate])
+  @@index([habitId, effectiveFromDate])
+  @@map("habit_revision")
+}
+
+model Occurrence {
+  id                      String                @id
+  habitId                 String                @map("habit_id")
+  scheduleRevisionId      String                @map("schedule_revision_id")
+  targetRevisionId        String                @map("target_revision_id")
+  windowStartUtc          DateTime              @map("window_start_utc")
+  windowEndUtc            DateTime              @map("window_end_utc")
+  effectiveLocalDate      DateTime              @map("effective_local_date")
+  localPeriodKey          String                @map("local_period_key")
+  scheduleTimezone        String                @map("schedule_timezone")
+  requiredKind            String                @map("required_kind")
+  requiredScaledInteger   BigInt?               @map("required_scaled_integer")
+  requiredScale           Int?                  @map("required_scale")
+  requiredBinaryUnits     Int?                  @map("required_binary_units")
+  minimumDistinctDates    Int?                  @map("minimum_distinct_dates")
+  statusCache             String                @default("unknown") @map("status_cache")
+  generatedAtUtc          DateTime              @map("generated_at_utc")
+  projectionRevision      Int                   @default(0) @map("projection_revision")
+  originatingDeviceId     String                @map("originating_device_id")
+  revision                Int                   @default(1)
+  syncState               String                @default("local") @map("sync_state")
+  tombstonedAtUtc         DateTime?             @map("tombstoned_at_utc")
+  habit                   Habit                 @relation(fields: [habitId], references: [id], onDelete: Restrict)
+  scheduleRevision        ScheduleRevision      @relation(fields: [scheduleRevisionId], references: [id], onDelete: Restrict)
+  targetRevision          TargetRevision        @relation(fields: [targetRevisionId], references: [id], onDelete: Restrict)
+  progressEvents          ProgressEvent[]
+  resolution              OccurrenceResolution?
+  note                    OccurrenceNote?
+
+  @@unique([habitId, localPeriodKey])
+  @@index([windowEndUtc, statusCache])
+  @@index([effectiveLocalDate])
+  @@map("occurrence")
+}
+
+model ProgressEvent {
+  id                  String          @id
+  occurrenceId        String          @map("occurrence_id")
+  habitId             String          @map("habit_id")
+  eventKind           String          @map("event_kind")
+  amountScaledInteger BigInt?         @map("amount_scaled_integer")
+  amountScale         Int?            @map("amount_scale")
+  effectiveLocalDate  DateTime        @map("effective_local_date")
+  recordedAtUtc       DateTime        @map("recorded_at_utc")
+  actorId             String          @map("actor_id")
+  actorKind           String          @map("actor_kind")
+  deviceId            String          @map("device_id")
+  source              String
+  noteId              String?         @map("note_id")
+  supersedesId        String?         @map("supersedes_id")
+  operationId         String          @unique @map("operation_id")
+  syncOperationId     String?         @unique @map("sync_operation_id")
+  revision            Int             @default(1)
+  syncState           String          @default("local") @map("sync_state")
+  tombstonedAtUtc     DateTime?       @map("tombstoned_at_utc")
+  occurrence          Occurrence      @relation(fields: [occurrenceId], references: [id], onDelete: Restrict)
+  habit               Habit           @relation(fields: [habitId], references: [id], onDelete: Restrict)
+  note                OccurrenceNote? @relation(fields: [noteId], references: [id], onDelete: Restrict)
+  supersedes          ProgressEvent?  @relation("ProgressSupersession", fields: [supersedesId], references: [id], onDelete: Restrict)
+  supersededBy        ProgressEvent[] @relation("ProgressSupersession")
+
+  @@index([occurrenceId, recordedAtUtc])
+  @@index([habitId, effectiveLocalDate])
+  @@map("progress_event")
+}
+
+model OccurrenceResolution {
+  id                    String      @id
+  occurrenceId          String      @unique @map("occurrence_id")
+  resolution            String
+  resolvedScaledInteger BigInt?     @map("resolved_scaled_integer")
+  resolvedScale         Int?        @map("resolved_scale")
+  successfulBinaryUnits Int         @default(0) @map("successful_binary_units")
+  distinctProgressDates Int         @default(0) @map("distinct_progress_dates")
+  successFlag           Boolean     @map("success_flag")
+  calculatedRevision    Int         @map("calculated_revision")
+  calculatedAtUtc       DateTime    @map("calculated_at_utc")
+  occurrence            Occurrence  @relation(fields: [occurrenceId], references: [id], onDelete: Cascade)
+
+  @@map("occurrence_resolution")
+}
+
+model OccurrenceNote {
+  id                  String          @id
+  occurrenceId        String          @unique @map("occurrence_id")
+  plaintextContent    String?         @map("plaintext_content")
+  encryptedContent    String?         @map("encrypted_content")
+  createdAtUtc        DateTime        @map("created_at_utc")
+  updatedAtUtc        DateTime        @map("updated_at_utc")
+  actorId             String          @map("actor_id")
+  actorKind           String          @map("actor_kind")
+  originatingDeviceId String          @map("originating_device_id")
+  revision            Int             @default(1)
+  syncState           String          @default("local") @map("sync_state")
+  tombstonedAtUtc     DateTime?       @map("tombstoned_at_utc")
+  occurrence          Occurrence      @relation(fields: [occurrenceId], references: [id], onDelete: Restrict)
+  progressEvents      ProgressEvent[]
+
+  @@map("occurrence_note")
+}
+
+model EditAudit {
+  id                  String    @id
+  entityType          String    @map("entity_type")
+  entityId            String    @map("entity_id")
+  actorId             String    @map("actor_id")
+  actorKind           String    @map("actor_kind")
+  beforeHash          String?   @map("before_hash")
+  afterHash           String    @map("after_hash")
+  reason              String
+  effectiveLocalDate  DateTime  @map("effective_local_date")
+  recordedAtUtc       DateTime  @map("recorded_at_utc")
+  operationId         String    @unique @map("operation_id")
+  originatingDeviceId String    @map("originating_device_id")
+  revision            Int       @default(1)
+  syncState           String    @default("local") @map("sync_state")
+  tombstonedAtUtc     DateTime? @map("tombstoned_at_utc")
+
+  @@index([entityType, entityId, recordedAtUtc])
+  @@map("edit_audit")
+}
