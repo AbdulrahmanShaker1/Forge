@@ -155,7 +155,9 @@ pub fn generate_occurrence_drafts(
             }
         }
 
-        if habit.is_obligation_active_on(inspected_date) {
+        let period_began_while_active = habit.is_obligation_active_on(period_anchor);
+        let became_active_during_period = habit.is_obligation_active_on(inspected_date);
+        if period_began_while_active || became_active_during_period {
             if let Some(draft) = draft_for_period(habit, schedule_revision, targets, period_anchor)?
             {
                 if generated_keys.insert(draft.local_period_key) {

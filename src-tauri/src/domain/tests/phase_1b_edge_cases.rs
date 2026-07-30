@@ -369,6 +369,41 @@ fn archive_boundary_stops_new_daily_occurrences_without_removing_prior_ones() {
 }
 
 #[test]
+fn archive_preserves_a_weekly_obligation_that_already_started() {
+    let mut habit = habit(651, TrackingMode::Binary, "2026-07-06");
+    habit
+        .archive(date("2026-07-09"), instant("2026-07-09T12:00:00Z"))
+        .unwrap();
+    let schedule = ScheduleRevision::new(
+        id(652),
+        habit.id(),
+        Schedule::Weekly,
+        TimeZoneId::parse("UTC").unwrap(),
+        Weekday::Monday,
+        EffectiveDateRange::new(date("2026-07-06"), None).unwrap(),
+        instant("2026-07-06T00:00:00Z"),
+    );
+    let schedules = EffectiveRevisionHistory::try_new(vec![schedule]).unwrap();
+    let targets =
+        EffectiveRevisionHistory::try_new(vec![binary_target(habit.id(), "2026-07-06")]).unwrap();
+
+    let drafts = generate_occurrence_drafts(
+        &habit,
+        &schedules,
+        &targets,
+        interval("2026-07-10", "2026-07-11"),
+    )
+    .unwrap();
+
+    assert_eq!(drafts.len(), 1);
+    assert_eq!(
+        drafts[0].window.starts_at(),
+        instant("2026-07-06T00:00:00Z")
+    );
+    assert_eq!(drafts[0].window.ends_at(), instant("2026-07-13T00:00:00Z"));
+}
+
+#[test]
 fn local_day_windows_follow_dst_instead_of_assuming_twenty_four_hours() {
     let habit = habit(701, TrackingMode::Binary, "2026-03-08");
     let schedule = ScheduleRevision::new(
