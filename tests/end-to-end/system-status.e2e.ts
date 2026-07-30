@@ -7,7 +7,7 @@ describe("Phase 0 system status round trip", () => {
     const status = await $('[data-testid="database-status"]');
 
     await status.waitForDisplayed();
-    await expect(status).toHaveText("SQLite ready · schema 202607300001");
+    await expect(status).toHaveText("SQLite ready · schema 202607300002");
 
     const databasePath = path.join(
       process.env.FORGE_E2E_APP_DATA_DIR!,
