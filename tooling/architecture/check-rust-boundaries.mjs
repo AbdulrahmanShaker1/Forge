@@ -112,6 +112,48 @@ for (const entry of fs.readdirSync(domainRoot, {
   }
 }
 
+const commandSourcePath = path.join(
+  repositoryRoot,
+  "src-tauri",
+  "src",
+  "interface",
+  "tauri_commands.rs",
+);
+const commandSource = fs.readFileSync(commandSourcePath, "utf8");
+const declaredCommands = new Set(
+  [
+    ...commandSource.matchAll(
+      /#\[tauri::command\]\s*pub async fn\s+([a-zA-Z0-9_]+)/gu,
+    ),
+  ].map((match) => match[1]),
+);
+const allowedCommands = new Set([
+  "get_system_status",
+  "create_habit",
+  "list_current_due_open_occurrences",
+  "record_binary_resolution",
+  "record_anti_habit_success",
+  "record_anti_habit_occurrence",
+  "add_measurable_progress",
+  "correct_measurable_total",
+  "excuse_occurrence",
+]);
+
+for (const command of declaredCommands) {
+  if (!allowedCommands.has(command)) {
+    violations.push(
+      `forge-interface: Tauri command "${command}" is not intent-allowlisted`,
+    );
+  }
+}
+for (const command of allowedCommands) {
+  if (!declaredCommands.has(command)) {
+    violations.push(
+      `forge-interface: required intent command "${command}" is missing`,
+    );
+  }
+}
+
 if (violations.length > 0) {
   process.stderr.write(
     `Rust architecture boundary violations:\n${violations

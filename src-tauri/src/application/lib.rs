@@ -3,6 +3,16 @@
 mod core_tracking;
 
 pub use core_tracking::*;
+pub use forge_domain::{
+    habit::{HabitKind, TrackingMode},
+    identity::{HabitId, OccurrenceId, SyncOperationId},
+    measurement::{DecimalScale, ScaledValue},
+    progress::ResolutionState,
+    revision::UnitDimension,
+    schedule::{MonthDay, Schedule, WeekdaySet, WeeklyQuota},
+    statistics::OccurrenceStanding,
+    temporal::{EffectiveDate, TimeZoneId, Weekday},
+};
 
 use std::{
     error::Error,

@@ -1,5 +1,5 @@
-use forge_infrastructure::SqliteDatabase;
-use forge_interface::SystemStatusState;
+use forge_infrastructure::{SqliteDatabase, SystemCoreRuntime};
+use forge_interface::{CoreTrackingState, SystemStatusState};
 use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
 
@@ -31,6 +31,10 @@ pub fn run() {
 
             let database = tauri::async_runtime::block_on(SqliteDatabase::open(&database_path))?;
             app.manage(SystemStatusState::new(database.status_repository()));
+            app.manage(CoreTrackingState::new(
+                database.core_tracking_repository(),
+                SystemCoreRuntime,
+            ));
 
             Ok(())
         })
