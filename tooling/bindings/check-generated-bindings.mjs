@@ -101,9 +101,7 @@ try {
   }
 
   if (mismatches.length > 0) {
-    throw new Error(
-      `Generated bindings are stale: ${mismatches.join(", ")}\n`,
-    );
+    throw new Error(`Generated bindings are stale: ${mismatches.join(", ")}\n`);
   }
 
   process.stdout.write(
