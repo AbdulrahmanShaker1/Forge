@@ -77,6 +77,7 @@ fn occurrence(target: ScaledValue) -> Occurrence {
         id: id(101),
         habit_id: id(102),
         schedule_revision_id: id(103),
+        target_revision_id: id(104),
         window: UtcWindow::new(
             instant("2026-07-28T00:00:00Z"),
             instant("2026-07-29T00:00:00Z"),

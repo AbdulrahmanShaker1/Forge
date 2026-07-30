@@ -87,6 +87,7 @@ fn occurrence(
         id: id(number),
         habit_id,
         schedule_revision_id: id::<ScheduleRevisionId>(number + 10_000),
+        target_revision_id: id::<TargetRevisionId>(number + 20_000),
         window: UtcWindow::new(instant(start), instant(end)).unwrap(),
         effective_local_date,
         local_period_key: LocalPeriodKey::Day(effective_local_date),

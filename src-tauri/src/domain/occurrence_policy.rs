@@ -2,7 +2,7 @@
 
 use crate::{
     habit::{Habit, TrackingMode},
-    identity::{HabitId, OccurrenceId, ScheduleRevisionId},
+    identity::{HabitId, OccurrenceId, ScheduleRevisionId, TargetRevisionId},
     progress::{NewOccurrence, Occurrence, OccurrenceError, RequiredAmount},
     revision::{EffectiveRevisionHistory, TargetDefinition, TargetRevision},
     schedule::{MonthDay, Schedule, ScheduleRevision},
@@ -59,6 +59,7 @@ impl From<OccurrenceError> for OccurrencePolicyError {
 pub struct OccurrenceDraft {
     pub habit_id: HabitId,
     pub schedule_revision_id: ScheduleRevisionId,
+    pub target_revision_id: TargetRevisionId,
     pub window: UtcWindow,
     pub effective_local_date: EffectiveDate,
     pub local_period_key: LocalPeriodKey,
@@ -77,6 +78,7 @@ impl OccurrenceDraft {
             id,
             habit_id: self.habit_id,
             schedule_revision_id: self.schedule_revision_id,
+            target_revision_id: self.target_revision_id,
             window: self.window,
             effective_local_date: self.effective_local_date,
             local_period_key: self.local_period_key,
@@ -201,6 +203,7 @@ fn draft_for_period(
     Ok(Some(OccurrenceDraft {
         habit_id: habit.id(),
         schedule_revision_id: schedule_revision.id(),
+        target_revision_id: target_revision.id(),
         window,
         effective_local_date,
         local_period_key,
